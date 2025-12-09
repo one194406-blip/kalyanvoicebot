@@ -311,12 +311,7 @@ def request_entity_too_large(error):
 
 if __name__ == '__main__':
     # Development server (use gunicorn/waitress for production)
-    debug_mode = os.getenv('FLASK_DEBUG', 'False').lower() == 'true'
-    port = int(os.getenv('PORT', 5000))
+     port = int(os.environ.get('PORT', 5000))
+     app.run(host="0.0.0.0",port=port)
     
-    if debug_mode:
-        print("⚠️  Running in DEBUG mode - DO NOT use in production!")
-        app.run(debug=True, port=port)
-    else:
-        print("ℹ️  For production, use: gunicorn --workers 4 --bind 0.0.0.0:5000 server:app")
-        app.run(debug=False, host='0.0.0.0', port=port)
+   
