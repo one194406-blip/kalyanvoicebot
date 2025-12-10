@@ -1,0 +1,11 @@
+# Additional dependencies for Streamlit version (app.py)
+# Install with: pip install -r requirements-streamlit.txt
+
+# Core Streamlit
+streamlit>=1.28.0
+
+# Streamlit audio recorder component
+streamlit-audiorecorder>=0.0.5
+
+# Note: Also install main requirements.txt first:
+# pip install -r requirements.txt

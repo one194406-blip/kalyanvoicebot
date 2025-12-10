@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Language Detection Test</title>
+    <style>
+        body {
+            font-family: Arial;
+            padding: 20px;
+        }
+
+        .result {
+            padding: 10px;
+            margin: 5px 0;
+            background: #f0f0f0;
+            border-radius: 5px;
+        }
+
+        .pass {
+            background: #90EE90;
+        }
+
+        .fail {
+            background: #FFB6C1;
+        }
+
+        input {
+            width: 400px;
+            padding: 10px;
+            font-size: 16px;
+            margin: 10px 0;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🔍 Language Detection Test</h1>
+
+    <h2>Automatic Tests:</h2>
+    <div id="testResults"></div>
+
+    <h2>Manual Test:</h2>
+    <input type="text" id="testInput" placeholder="Type text here...">
+    <button onclick="testManual()">Detect Language</button>
+    <div id="manualResult"></div>
+
+    <script>
+        // Language detection function (same as main app)
+        function detectLanguageFromText(text) {
+            if (!text || text.trim().length === 0) return null;
+
+            const scriptPatterns = {
+                'Tamil': /[\u0B80-\u0BFF]/,
+                'Hindi': /[\u0900-\u097F]/,
+                'Telugu': /[\u0C00-\u0C7F]/,
+                'Malayalam': /[\u0D00-\u0D7F]/,
+                'Kannada': /[\u0C80-\u0CFF]/,
+                'Bengali': /[\u0980-\u09FF]/,
+                'Gujarati': /[\u0A80-\u0AFF]/,
+                'Punjabi': /[\u0A00-\u0A7F]/,
+                'Japanese': /[\u3040-\u30FF\u4E00-\u9FAF]/,
+                'Chinese': /[\u4E00-\u9FFF]/,
+                'Korean': /[\uAC00-\uD7AF]/,
+                'Arabic': /[\u0600-\u06FF]/,
+                'Russian': /[\u0400-\u04FF]/,
+            };
+
+            for (const [language, pattern] of Object.entries(scriptPatterns)) {
+                if (pattern.test(text)) {
+                    return language;
+                }
+            }
+            return null;
+        }
+
+        // Test cases
+        const tests = [
+            { text: 'கல்யாண் ஜூவல்லர்ஸ்', expected: 'Tamil' },
+            { text: 'नमस्ते', expected: 'Hindi' },
+            { text: 'తెలుగు', expected: 'Telugu' },
+            { text: 'Hello World', expected: null },
+            { text: 'こんにちは', expected: 'Japanese' },
+            { text: '你好', expected: 'Chinese' },
+            { text: 'Привет', expected: 'Russian' },
+        ];
+
+        // Run tests
+        function runTests() {
+            const results = document.getElementById('testResults');
+            let html = '';
+
+            tests.forEach(test => {
+                const detected = detectLanguageFromText(test.text);
+                const passed = detected === test.expected;
+                html += `<div class="result ${passed ? 'pass' : 'fail'}">
+                    <strong>Text:</strong> "${test.text}"<br>
+                    <strong>Expected:</strong> ${test.expected || 'null'}<br>
+                    <strong>Detected:</strong> ${detected || 'null'}<br>
+                    <strong>Result:</strong> ${passed ? '✅ PASS' : '❌ FAIL'}
+                </div>`;
+            });
+
+            results.innerHTML = html;
+        }
+
+        function testManual() {
+            const text = document.getElementById('testInput').value;
+            const detected = detectLanguageFromText(text);
+            document.getElementById('manualResult').innerHTML = `
+                <div class="result ${detected ? 'pass' : ''}">
+                    <strong>Text:</strong> "${text}"<br>
+                    <strong>Detected Language:</strong> ${detected || 'English (default)'}
+                </div>`;
+        }
+
+        // Run tests on page load
+        runTests();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Updated: 2025-12-09 v3.0 - Smart Language Detection -->
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Kalyan Jewellers Assistant</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            /* Luxury Light Theme Palette */
+            --gold-primary: #D4AF37;
+            --gold-light: #F9F1D8;
+            --gold-dark: #AA8C2C;
+            --bg-main: #FFFFFF;
+            --bg-panel: #FDFBF7;
+            --text-main: #333333;
+            --text-gold: #D4AF37;
+            --text-muted: #666666;
+            --shadow-soft: 0 4px 20px rgba(212, 175, 55, 0.1);
+            --border-light: rgba(212, 175, 55, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Lato', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--gold-primary);
+            margin: 0;
+        }
+
+        .sidebar {
+            width: 320px;
+            background-color: var(--bg-panel);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            border-right: 1px solid var(--border-light);
+            box-shadow: 5px 0 15px rgba(0, 0, 0, 0.05);
+            z-index: 10;
+        }
+
+        .brand-header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .brand-header h2 {
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            background: linear-gradient(to right, var(--gold-dark), var(--gold-primary), var(--gold-dark));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .brand-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .control-group label {
+            color: var(--gold-primary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .info-box {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        }
+
+        select {
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-light);
+            background-color: #FFFFFF;
+            color: var(--text-main);
+            outline: none;
+            font-family: 'Lato', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select:focus,
+        select:hover {
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.1);
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #FFFFFF;
+            background-image: radial-gradient(#D4AF37 0.5px, transparent 0.5px);
+            background-size: 30px 30px;
+            position: relative;
+        }
+
+        .messages {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            scroll-behavior: smooth;
+        }
+
+        .messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .messages::-webkit-scrollbar-track {
+            background: #F5F5F5;
+        }
+
+        .messages::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.3);
+            border-radius: 3px;
+        }
+
+        .message {
+            max-width: 75%;
+            padding: 15px 20px;
+            border-radius: 15px;
+            line-height: 1.6;
+            font-size: 1rem;
+            position: relative;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--gold-primary), var(--gold-dark));
+            color: #FFFFFF;
+            border-bottom-right-radius: 2px;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2);
+        }
+
+        .message.bot {
+            align-self: flex-start;
+            background-color: #FFFFFF;
+            border: 1px solid var(--border-light);
+            color: var(--text-main);
+            border-bottom-left-radius: 2px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .message.bot::before {
+            content: 'K';
+            position: absolute;
+            left: -35px;
+            bottom: 0;
+            width: 28px;
+            height: 28px;
+            background: var(--gold-primary);
+            color: #FFFFFF;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .input-area {
+            padding: 25px 40px;
+            background-color: var(--bg-panel);
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.03);
+        }
+
+        .mic-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 1px solid var(--gold-primary);
+            background: transparent;
+            color: var(--gold-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .mic-btn:hover {
+            background: rgba(212, 175, 55, 0.1);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+        }
+
+        .mic-btn.recording {
+            background-color: #ef4444;
+            border-color: #ef4444;
+            color: white;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+            }
+        }
+
+        .text-input {
+            flex: 1;
+            padding: 15px 20px;
+            border-radius: 30px;
+            border: 1px solid var(--border-light);
+            background-color: #FFFFFF;
+            color: var(--text-main);
+            font-family: 'Lato', sans-serif;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.02);
+        }
+
+        .text-input:focus {
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.1);
+        }
+
+        .send-btn {
+            background: var(--gold-primary);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            color: #FFFFFF;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(212, 175, 55, 0.3);
+        }
+
+        .send-btn:hover {
+            background: var(--gold-dark);
+            transform: scale(1.05);
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 15px 20px;
+            background-color: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 15px;
+            border-bottom-left-radius: 2px;
+            align-self: flex-start;
+            width: fit-content;
+            margin-left: 35px;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--gold-primary);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .dot:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .dot:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+            }
+
+            40% {
+                transform: scale(1);
+            }
+        }
+
+        .response-time {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .response-time svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .speed-fast {
+            color: #22c55e;
+        }
+
+        .speed-medium {
+            color: #f59e0b;
+        }
+
+        .speed-slow {
+            color: #ef4444;
+        }
+
+        .detected-lang-badge {
+            background: rgba(212, 175, 55, 0.1);
+            border: 1px solid var(--border-light);
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            color: var(--gold-primary);
+            text-align: center;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="brand-header">
+            <h2>KALYAN</h2>
+            <div class="brand-subtitle">JEWELLERS</div>
+        </div>
+
+        <div class="control-group">
+            <label>⚜️ Knowledge Base</label>
+            <div class="info-box">
+                Our collection catalog is automatically updated from the secure server.
+                <br><br>
+                <span style="color: var(--gold-primary); font-size: 0.8rem;">● System Online</span>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>🌐 Language Preference</label>
+            <select id="language">
+                <option value="auto">🔄 Auto Detect</option>
+                <!-- Indian Languages -->
+                <option value="English">English</option>
+                <option value="Hindi">Hindi (हिंदी)</option>
+                <option value="Tamil">Tamil (தமிழ்)</option>
+                <option value="Telugu">Telugu (తెలుగు)</option>
+                <option value="Malayalam">Malayalam (മലയാളം)</option>
+                <option value="Kannada">Kannada (ಕನ್ನಡ)</option>
+                <option value="Bengali">Bengali (বাংলা)</option>
+                <option value="Marathi">Marathi (मराठी)</option>
+                <option value="Gujarati">Gujarati (ગુજરાતી)</option>
+                <option value="Punjabi">Punjabi (ਪੰਜਾਬੀ)</option>
+                <option value="Odia">Odia (ଓଡ଼ିଆ)</option>
+                <option value="Assamese">Assamese (অসমীয়া)</option>
+                <option value="Urdu">Urdu (اردو)</option>
+                <!-- European Languages -->
+                <option value="Spanish">Spanish (Español)</option>
+                <option value="French">French (Français)</option>
+                <option value="German">German (Deutsch)</option>
+                <option value="Italian">Italian (Italiano)</option>
+                <option value="Portuguese">Portuguese (Português)</option>
+                <option value="Dutch">Dutch (Nederlands)</option>
+                <option value="Russian">Russian (Русский)</option>
+                <option value="Polish">Polish (Polski)</option>
+                <option value="Ukrainian">Ukrainian (Українська)</option>
+                <option value="Greek">Greek (Ελληνικά)</option>
+                <option value="Swedish">Swedish (Svenska)</option>
+                <option value="Norwegian">Norwegian (Norsk)</option>
+                <option value="Danish">Danish (Dansk)</option>
+                <option value="Finnish">Finnish (Suomi)</option>
+                <!-- Asian Languages -->
+                <option value="Japanese">Japanese (日本語)</option>
+                <option value="Chinese">Chinese (中文)</option>
+                <option value="Korean">Korean (한국어)</option>
+                <option value="Thai">Thai (ไทย)</option>
+                <option value="Vietnamese">Vietnamese (Tiếng Việt)</option>
+                <option value="Indonesian">Indonesian (Bahasa Indonesia)</option>
+                <option value="Malay">Malay (Bahasa Melayu)</option>
+                <option value="Filipino">Filipino (Tagalog)</option>
+                <!-- Middle Eastern Languages -->
+                <option value="Arabic">Arabic (العربية)</option>
+                <option value="Hebrew">Hebrew (עברית)</option>
+                <option value="Persian">Persian (فارسی)</option>
+                <option value="Turkish">Turkish (Türkçe)</option>
+                <!-- African Languages -->
+                <option value="Swahili">Swahili (Kiswahili)</option>
+                <option value="Afrikaans">Afrikaans</option>
+            </select>
+            <div id="detectedLang" class="detected-lang-badge" style="display: none;"></div>
+        </div>
+    </div>
+
+    <div class="chat-container">
+        <div class="messages" id="messages">
+            <div class="message bot">
+                Namaste! Welcome to Kalyan Jewellers. 🙏<br>
+                I am your personal jewelry consultant. How may I assist you in finding the perfect piece today?
+            </div>
+        </div>
+
+        <div class="input-area">
+            <button class="mic-btn" id="micBtn" onclick="toggleRecording()" title="Voice Search">🎙️</button>
+            <input type="text" class="text-input" id="textInput"
+                placeholder="Ask about gold rates, diamond collections, or schemes..."
+                onkeypress="handleKeyPress(event)">
+            <button class="send-btn" onclick="sendMessage()" title="Send Message">➤</button>
+        </div>
+    </div>
+
+    <script>
+        // Version 4.0 - Forced update check
+        console.log('🚀 Voice Bot v4.0 - Smart Language Detection ACTIVE!');
+        console.log('📅 Build: 2025-12-09 14:40');
+
+        // Show version in page title
+        document.title = 'Kalyan Jewellers (v4.0)';
+
+        let mediaRecorder;
+        let audioChunks = [];
+        let isServerRecording = false;
+
+        // Language mapping for auto-detection (ISO 639-1 codes)
+        const browserLangMap = {
+            // Indian Languages
+            'en': 'English',
+            'hi': 'Hindi',
+            'ta': 'Tamil',
+            'te': 'Telugu',
+            'ml': 'Malayalam',
+            'kn': 'Kannada',
+            'bn': 'Bengali',
+            'mr': 'Marathi',
+            'gu': 'Gujarati',
+            'pa': 'Punjabi',
+            'or': 'Odia',
+            'as': 'Assamese',
+            'ur': 'Urdu',
+            // European Languages
+            'es': 'Spanish',
+            'fr': 'French',
+            'de': 'German',
+            'it': 'Italian',
+            'pt': 'Portuguese',
+            'nl': 'Dutch',
+            'ru': 'Russian',
+            'pl': 'Polish',
+            'uk': 'Ukrainian',
+            'el': 'Greek',
+            'sv': 'Swedish',
+            'no': 'Norwegian',
+            'nb': 'Norwegian',
+            'nn': 'Norwegian',
+            'da': 'Danish',
+            'fi': 'Finnish',
+            // Asian Languages
+            'ja': 'Japanese',
+            'zh': 'Chinese',
+            'ko': 'Korean',
+            'th': 'Thai',
+            'vi': 'Vietnamese',
+            'id': 'Indonesian',
+            'ms': 'Malay',
+            'tl': 'Filipino',
+            'fil': 'Filipino',
+            // Middle Eastern Languages
+            'ar': 'Arabic',
+            'he': 'Hebrew',
+            'iw': 'Hebrew',  // Legacy code
+            'fa': 'Persian',
+            'tr': 'Turkish',
+            // African Languages
+            'sw': 'Swahili',
+            'af': 'Afrikaans'
+        };
+
+        // Script-based language detection (detects language from text content)
+        function detectLanguageFromText(text) {
+            console.log('🔍 detectLanguageFromText called with:', text);
+            console.log('🔍 Text length:', text ? text.length : 0);
+
+            if (!text || text.trim().length === 0) {
+                console.log('🔍 Empty text, returning null');
+                return null;
+            }
+
+            // Script detection patterns (Unicode ranges)
+            const scriptPatterns = {
+                // Indian Languages
+                'Tamil': /[\u0B80-\u0BFF]/,           // Tamil script
+                'Hindi': /[\u0900-\u097F]/,           // Devanagari (Hindi, Marathi, Sanskrit)
+                'Telugu': /[\u0C00-\u0C7F]/,          // Telugu script
+                'Malayalam': /[\u0D00-\u0D7F]/,       // Malayalam script
+                'Kannada': /[\u0C80-\u0CFF]/,         // Kannada script
+                'Bengali': /[\u0980-\u09FF]/,         // Bengali script
+                'Gujarati': /[\u0A80-\u0AFF]/,        // Gujarati script
+                'Punjabi': /[\u0A00-\u0A7F]/,         // Gurmukhi (Punjabi)
+                'Odia': /[\u0B00-\u0B7F]/,            // Odia script
+                'Urdu': /[\u0600-\u06FF]/,            // Arabic script (Urdu uses Arabic)
+                // Asian Languages
+                'Japanese': /[\u3040-\u30FF\u4E00-\u9FAF]/, // Hiragana, Katakana, Kanji
+                'Chinese': /[\u4E00-\u9FFF]/,         // Chinese characters
+                'Korean': /[\uAC00-\uD7AF\u1100-\u11FF]/, // Korean Hangul
+                'Thai': /[\u0E00-\u0E7F]/,            // Thai script
+                'Arabic': /[\u0600-\u06FF]/,          // Arabic script
+                'Hebrew': /[\u0590-\u05FF]/,          // Hebrew script
+                'Persian': /[\u0600-\u06FF]/,         // Persian uses Arabic script
+                // European Languages with special chars
+                'Russian': /[\u0400-\u04FF]/,         // Cyrillic
+                'Ukrainian': /[\u0400-\u04FF]/,       // Cyrillic
+                'Greek': /[\u0370-\u03FF]/,           // Greek script
+            };
+
+            // Check each script pattern
+            for (const [language, pattern] of Object.entries(scriptPatterns)) {
+                const isMatch = pattern.test(text);
+                if (isMatch) {
+                    console.log('✅ DETECTED:', language, 'from pattern:', pattern);
+                    return language;
+                }
+            }
+
+            return null; // No specific script detected (probably English/Roman)
+        }
+
+        // Auto-detect language: First try text, then fall back to browser
+        function detectBrowserLanguage() {
+            const browserLang = navigator.language || navigator.userLanguage;
+            const langCode = browserLang.split('-')[0].toLowerCase();
+            return browserLangMap[langCode] || 'English';
+        }
+
+        // Get selected language (with smart detection)
+        function getSelectedLanguage(inputText = '') {
+            const selected = document.getElementById('language').value;
+            if (selected === 'auto') {
+                // First try to detect from input text
+                const textDetected = detectLanguageFromText(inputText);
+                if (textDetected) {
+                    updateDetectedLanguageDisplay(textDetected, 'text');
+                    return textDetected;
+                }
+                // Fall back to browser language
+                const browserDetected = detectBrowserLanguage();
+                updateDetectedLanguageDisplay(browserDetected, 'browser');
+                return browserDetected;
+            }
+            document.getElementById('detectedLang').style.display = 'none';
+            return selected;
+        }
+
+        // Show detected language badge with source info
+        function updateDetectedLanguageDisplay(lang, source = 'browser') {
+            const badge = document.getElementById('detectedLang');
+            const sourceText = source === 'text' ? '📝 From text' : '🌐 From browser';
+            badge.innerHTML = `✓ ${lang} (${sourceText})`;
+            badge.style.display = 'block';
+        }
+
+        // Format response time with speed indicator
+        function formatResponseTime(ms) {
+            const seconds = (ms / 1000).toFixed(2);
+            let speedClass, speedIcon;
+
+            if (ms < 2000) {
+                speedClass = 'speed-fast';
+                speedIcon = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
+            } else if (ms < 5000) {
+                speedClass = 'speed-medium';
+                speedIcon = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>';
+            } else {
+                speedClass = 'speed-slow';
+                speedIcon = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>';
+            }
+
+            return `<div class="response-time ${speedClass}">${speedIcon} ${seconds}s</div>`;
+        }
+
+        function addMessage(text, sender, responseTime = null) {
+            const div = document.createElement('div');
+            div.className = `message ${sender}`;
+            let content = text.replace(/\n/g, '<br>');
+            if (sender === 'bot' && responseTime !== null) {
+                content += formatResponseTime(responseTime);
+            }
+            div.innerHTML = content;
+            document.getElementById('messages').appendChild(div);
+            document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
+        }
+
+        function addLoading() {
+            const div = document.createElement('div');
+            div.className = 'typing-indicator';
+            div.id = 'loading';
+            div.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+            document.getElementById('messages').appendChild(div);
+            document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
+        }
+
+        function removeLoading() {
+            const el = document.getElementById('loading');
+            if (el) el.remove();
+        }
+
+        async function sendMessage(audioBlob = null) {
+            const textInput = document.getElementById('textInput');
+            const text = textInput.value;
+
+            // Pass text to language detector for smart script-based detection
+            const language = getSelectedLanguage(text);
+
+            // Debug: Log detected language with clear visibility
+            console.log('='.repeat(50));
+            console.log('📝 Input text:', text);
+            console.log('🔍 Dropdown value:', document.getElementById('language').value);
+            console.log('🌐 FINAL Detected language:', language);
+            console.log('='.repeat(50));
+
+            if (!text && !audioBlob) return;
+
+            if (text) addMessage(text, 'user');
+            textInput.value = '';
+            addLoading();
+
+            const formData = new FormData();
+            if (text) formData.append('text', text);
+            if (audioBlob) formData.append('audio', audioBlob, 'recording.wav');
+            formData.append('language', language);
+
+            console.log('📤 SENDING to API with language:', language);
+
+            const startTime = performance.now();
+
+            try {
+                const res = await fetch('/api/chat', { method: 'POST', body: formData });
+                const data = await res.json();
+
+                const endTime = performance.now();
+                const responseTime = endTime - startTime;
+
+                removeLoading();
+
+                if (data.user_text && audioBlob) {
+                    addMessage(data.user_text, 'user');
+                }
+
+                addMessage(data.response_text, 'bot', responseTime);
+
+                if (data.audio_url) {
+                    console.log('Playing audio:', data.audio_url);
+                    const audio = new Audio(data.audio_url);
+                    audio.play().catch(error => {
+                        console.error('Audio playback failed:', error);
+                        const playBtn = document.createElement('button');
+                        playBtn.textContent = '🔊 Click to Play Audio';
+                        playBtn.style.cssText = 'background: var(--gold-primary); color: white; border: none; padding: 8px 16px; border-radius: 20px; cursor: pointer; margin: 10px 0 0 35px; font-family: Lato;';
+                        playBtn.onclick = () => {
+                            audio.play();
+                            playBtn.remove();
+                        };
+                        document.getElementById('messages').appendChild(playBtn);
+                        document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
+                    });
+                }
+            } catch (e) {
+                removeLoading();
+                console.error('Chat error:', e);
+                addMessage("I apologize, but I'm having trouble connecting to the server. Please try again.", 'bot');
+            }
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        // Web Speech API for FREE speech recognition (works offline too!)
+        let recognition = null;
+        let isListening = false;
+
+        // Speech recognition language mapping
+        const speechLangMap = {
+            'Tamil': 'ta-IN',
+            'Hindi': 'hi-IN',
+            'Telugu': 'te-IN',
+            'Malayalam': 'ml-IN',
+            'Kannada': 'kn-IN',
+            'Bengali': 'bn-IN',
+            'Gujarati': 'gu-IN',
+            'Marathi': 'mr-IN',
+            'Punjabi': 'pa-IN',
+            'English': 'en-US',
+            'Spanish': 'es-ES',
+            'French': 'fr-FR',
+            'German': 'de-DE',
+            'Japanese': 'ja-JP',
+            'Chinese': 'zh-CN',
+            'Korean': 'ko-KR',
+            'Arabic': 'ar-SA',
+            'Russian': 'ru-RU',
+        };
+
+        function initSpeechRecognition() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                console.warn('Browser does not support Speech Recognition');
+                return false;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            recognition.maxAlternatives = 1;
+
+            // Set language based on dropdown (use Tamil by default for better recognition)
+            const selectedLang = document.getElementById('language').value;
+            if (selectedLang === 'auto') {
+                // For auto-detect, use Tamil recognition if user's previous was Tamil, otherwise use browser language
+                recognition.lang = 'ta-IN'; // Default to Tamil for Indian users
+            } else {
+                recognition.lang = speechLangMap[selectedLang] || 'en-US';
+            }
+
+            recognition.onstart = function () {
+                isListening = true;
+                document.getElementById('micBtn').classList.add('recording');
+                console.log('🎤 Speech recognition started, language:', recognition.lang);
+            };
+
+            recognition.onresult = function (event) {
+                let finalTranscript = '';
+                let interimTranscript = '';
+
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript;
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+
+                // Show interim results in text box
+                if (interimTranscript) {
+                    document.getElementById('textInput').value = interimTranscript;
+                }
+
+                // When final result is ready, send it
+                if (finalTranscript) {
+                    console.log('✅ Final transcript:', finalTranscript);
+                    document.getElementById('textInput').value = finalTranscript;
+                    // Auto-send after recognition
+                    setTimeout(() => {
+                        sendMessage();
+                    }, 300);
+                }
+            };
+
+            recognition.onerror = function (event) {
+                console.error('Speech recognition error:', event.error);
+                isListening = false;
+                document.getElementById('micBtn').classList.remove('recording');
+
+                if (event.error === 'not-allowed') {
+                    alert('Microphone access denied. Please allow microphone access in your browser settings.');
+                } else if (event.error === 'no-speech') {
+                    console.log('No speech detected');
+                } else {
+                    alert('Speech recognition error: ' + event.error);
+                }
+            };
+
+            recognition.onend = function () {
+                isListening = false;
+                document.getElementById('micBtn').classList.remove('recording');
+                console.log('🎤 Speech recognition ended');
+            };
+
+            return true;
+        }
+
+        // Hybrid Voice Handling:
+        // 1. Auto Detect -> Uses Server-side Gemini (MediaRecorder) for true multilingual support
+        // 2. Specific Lang -> Uses Browser Web Speech API for fast, accurate recognition
+
+        // MediaRecorder variables (for Server-side Auto Detect)
+        // Global variables declared at the top of script
+
+        async function startServerRecording() {
+            const btn = document.getElementById('micBtn');
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = event => {
+                    audioChunks.push(event.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                    // Send audio blob to server for transcription + response
+                    sendMessage(audioBlob);
+
+                    // Stop all tracks
+                    stream.getTracks().forEach(track => track.stop());
+                };
+
+                mediaRecorder.start();
+                isServerRecording = true;
+                btn.classList.add('recording');
+                console.log('🎙️ Server-side recording started (Auto Detect Mode)');
+
+            } catch (e) {
+                console.error('Microphone access error:', e);
+                alert('Microphone access is required. Please check your browser permissions.');
+            }
+        }
+
+        function stopServerRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+                isServerRecording = false;
+                document.getElementById('micBtn').classList.remove('recording');
+                console.log('⏹️ Server-side recording stopped');
+            }
+        }
+
+        // Main Toggle Function
+        async function toggleRecording() {
+            const btn = document.getElementById('micBtn');
+            const selectedLang = document.getElementById('language').value;
+
+            // Stop any active recording first
+            if (isListening) {
+                recognition.stop();
+                isListening = false;
+                btn.classList.remove('recording');
+                return;
+            }
+            if (isServerRecording) {
+                stopServerRecording();
+                return;
+            }
+
+            // DECISION: Use Server (Gemini) for Auto, Browser for Specific
+            if (selectedLang === 'auto') {
+                // AUTO MODE -> Server-side Transcription (Support detecting any language)
+                await startServerRecording();
+            } else {
+                // SPECIFIC MODE -> Browser Web Speech (Fast, specific language)
+                if (!recognition) {
+                    if (!initSpeechRecognition()) {
+                        // Fallback to server recording if browser speech not supported
+                        await startServerRecording();
+                        return;
+                    }
+                }
+
+                // Update language
+                recognition.lang = speechLangMap[selectedLang] || 'en-US';
+
+                try {
+                    recognition.start();
+                } catch (e) {
+                    console.error('Error starting recognition:', e);
+                    initSpeechRecognition();
+                    recognition.start();
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>
